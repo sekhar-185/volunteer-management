@@ -5,10 +5,11 @@ import com.SekharInfo.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.servlet.HandlerInterceptor;
-
+import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+@Component
 public class AuthTokenInterceptor implements HandlerInterceptor {
 
     private final UserRepository userRepo;
@@ -38,7 +39,11 @@ public class AuthTokenInterceptor implements HandlerInterceptor {
             }
         }
 
-
+        if (token == null || token.isBlank()) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.getWriter().write("Missing auth token");
+            return false;
+        }
         Optional<User> opt = userRepo.findBySessionToken(token);
         if (opt.isEmpty()) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

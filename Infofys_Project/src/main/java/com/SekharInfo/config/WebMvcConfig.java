@@ -17,7 +17,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new AuthTokenInterceptor(userRepo))
-                .addPathPatterns("/user/**")
-                .excludePathPatterns("/user/register", "/user/login", "/user/profile");
+                .addPathPatterns("/**")
+                .excludePathPatterns("/user/register", "/user/login", "/user/profile","/event/list/**");
     }
 }

@@ -62,12 +62,20 @@ public class UserController {
     @PutMapping("/update")
     public ResponseEntity<?> update(@RequestBody UpdateRequest req) {
         try {
-            if (req.getEmailId() == null) return ResponseEntity.badRequest().body("emailId required");
-            svc.update(req.getEmailId(), req.getPhone(), req.getAddress());
+            if (req == null || req.getEmailId() == null || req.getEmailId().isBlank()) {
+                return ResponseEntity.badRequest().body("emailId required");
+            }
+
+
+            String email = req.getEmailId().trim().toLowerCase();
+
+            svc.update(email, req.getPhone(), req.getAddress());
             return ResponseEntity.ok("Update successful");
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.status(404).body(ex.getMessage());
         } catch (Exception ex) {
+            // log stack trace to console for debugging (temporary)
+            ex.printStackTrace();
             return ResponseEntity.status(500).body("Internal Server Error");
         }
     }
@@ -136,9 +144,21 @@ public class UserController {
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpServletRequest request) {
         String token = request.getHeader("X-Auth-Token");
-        if (token == null || token.isBlank()) {
-            return ResponseEntity.badRequest().body("Missing auth token");
-        }
+
+            if (token == null || token.isBlank()) {
+                String auth = request.getHeader("Authorization");
+                if (auth != null) {
+                    auth = auth.trim();
+                    if (auth.toLowerCase().startsWith("bearer ")) {
+                        token = auth.substring(7).trim();
+                    }
+                }
+                else{
+                    return ResponseEntity.badRequest().body("Missing auth token");
+                }
+            }
+
+
         svc.invalidateSessionByToken(token);
         return ResponseEntity.ok("Logged out");
     }
