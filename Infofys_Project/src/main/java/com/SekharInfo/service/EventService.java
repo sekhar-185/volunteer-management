@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.HashMap;
+import java.time.LocalDate;
 
 
 
@@ -47,6 +48,13 @@ public class EventService {
         }
         if (event.getEventStartDate() == null || event.getEventEndDate() == null) {
             throw new IllegalArgumentException("Event dates are required");
+        }
+        //start date must be today or future
+        LocalDate today = LocalDate.now();
+        if (event.getEventStartDate().isBefore(today)) {
+            throw new IllegalArgumentException(
+                    "Event start date cannot be before today"
+            );
         }
         if (event.getEventEndDate().isBefore(event.getEventStartDate())) {
             throw new IllegalArgumentException("End date cannot be before start date");
@@ -160,6 +168,15 @@ public class EventService {
         Event event = eventRepo.findById(eventId)
                 .orElseThrow(() -> new IllegalArgumentException("Event not found"));
 
+        // 🔒 Only UPCOMING events can be registered
+        LocalDate today = LocalDate.now();
+        if (!event.getEventStartDate().isAfter(today)) {
+            throw new IllegalStateException(
+                    "Registration allowed only for upcoming events"
+            );
+        }
+
+
         // 3. Organizer cannot register
         if (event.getOrganizerId().equals(authEmail)) {
             throw new SecurityException("Organizer cannot register for own event");
@@ -231,23 +248,42 @@ public class EventService {
 
         return "un-registered";
     }
-
     public List<Event> listEventsByStatus(String status) {
 
         if (status == null || status.isBlank()) {
             throw new IllegalArgumentException("status is required");
         }
 
-        if ("OPEN".equalsIgnoreCase(status)) {
-            return eventRepo.findByRegistrationAllowedTrue();
-        }
+        LocalDate today = LocalDate.now();
+        List<Event> allEvents = eventRepo.findAll();
 
-        if ("CLOSED".equalsIgnoreCase(status)) {
-            return eventRepo.findByRegistrationAllowedFalse();
-        }
+        switch (status.toUpperCase()) {
 
-        throw new IllegalArgumentException("Invalid status. Use OPEN or CLOSED");
+            case "UPCOMING":
+                return allEvents.stream()
+                        .filter(e -> e.getEventStartDate().isAfter(today))
+                        .toList();
+
+            case "ONGOING":
+                return allEvents.stream()
+                        .filter(e ->
+                                ( !e.getEventStartDate().isAfter(today) ) &&
+                                        ( !e.getEventEndDate().isBefore(today) )
+                        )
+                        .toList();
+
+            case "COMPLETED":
+                return allEvents.stream()
+                        .filter(e -> e.getEventEndDate().isBefore(today))
+                        .toList();
+
+            default:
+                throw new IllegalArgumentException(
+                        "Invalid status. Use UPCOMING, ONGOING or COMPLETED"
+                );
+        }
     }
+
 
 
 
@@ -289,33 +325,46 @@ public class EventService {
     }
 
 
-
     public String checkInForEvent(
             Long eventId,
+            String volunteerEmail,
             String authEmail,
-            String authRole) {
+            String authRole
+    ) {
 
-        if (!"VOLUNTEER".equalsIgnoreCase(authRole)) {
-            throw new SecurityException("Only volunteers can check in");
+        // 1. Only organizer allowed
+        if (!"ORGANIZER".equalsIgnoreCase(authRole)) {
+            throw new SecurityException("Only organizer can check in volunteers");
         }
 
-        if (eventId == null) {
-            throw new IllegalArgumentException("eventId is required");
+        if (eventId == null || volunteerEmail == null) {
+            throw new IllegalArgumentException("eventId and volunteer email are required");
         }
 
+        // 2. Event must exist
+        Event event = eventRepo.findById(eventId)
+                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
+
+        // 3. Organizer must own event
+        if (!event.getOrganizerId().equals(authEmail)) {
+            throw new SecurityException("You are not the organizer of this event");
+        }
+
+        // 4. Volunteer must be registered
         Registration reg = registrationRepo
-                .findByVolunteerIdAndEventId(authEmail, eventId)
+                .findByVolunteerIdAndEventId(volunteerEmail, eventId)
                 .orElseThrow(() ->
-                        new IllegalStateException("You are not registered for this event"));
+                        new IllegalStateException("Volunteer not registered for this event"));
 
         if (!"REGISTERED".equals(reg.getStatus())) {
-            throw new IllegalStateException("You are not in REGISTERED state");
+            throw new IllegalStateException("Volunteer not in REGISTERED state");
         }
 
         if (Boolean.TRUE.equals(reg.getCheckIn())) {
-            throw new IllegalStateException("Already checked in");
+            throw new IllegalStateException("Volunteer already checked in");
         }
 
+        // 5. Check-in
         reg.setCheckIn(true);
         reg.setModifiedAt(LocalDateTime.now());
         registrationRepo.save(reg);
@@ -414,6 +463,18 @@ public class EventService {
         eventRepo.save(event);
 
         return "Thanks for rating";
+    }
+
+
+
+    public Event getEventById(Long eventId) {
+
+        if (eventId == null) {
+            throw new IllegalArgumentException("eventId is required");
+        }
+
+        return eventRepo.findById(eventId)
+                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
     }
 
 

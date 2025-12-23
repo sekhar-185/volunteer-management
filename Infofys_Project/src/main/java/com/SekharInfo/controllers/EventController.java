@@ -262,8 +262,6 @@ public class EventController {
     }
   }
 
-
-
   @PostMapping("/checkin")
   public ResponseEntity<?> checkIn(
           @RequestBody EventCheckinRequest req,
@@ -271,25 +269,24 @@ public class EventController {
 
     try {
       String authEmail = (String) request.getAttribute("authEmail");
-      String authRole = (String) request.getAttribute("authRole");
+      String authRole  = (String) request.getAttribute("authRole");
 
       if (authEmail == null || authRole == null) {
         return ResponseEntity.status(401).body("Unauthorized");
       }
 
-      if (req.getEventId() == null) {
-        return ResponseEntity.badRequest().body("eventId is required");
+      if (req.getEventId() == null || req.getEmailId() == null) {
+        return ResponseEntity.badRequest().body("eventId and emailId are required");
       }
 
       String status = eventService.checkInForEvent(
               req.getEventId(),
-              authEmail,
+              req.getEmailId(),   // volunteer email
+              authEmail,          // organizer
               authRole
       );
 
-      return ResponseEntity.ok(
-              Map.of("Status", status)
-      );
+      return ResponseEntity.ok(Map.of("Status", status));
 
     } catch (IllegalArgumentException | IllegalStateException ex) {
       return ResponseEntity.badRequest().body(ex.getMessage());
@@ -367,6 +364,35 @@ public class EventController {
       return ResponseEntity.status(500).body("Internal Server Error");
     }
   }
+
+
+  @GetMapping("/details/{eventId}")
+  public ResponseEntity<?> getEventDetails(@PathVariable Long eventId) {
+
+    try {
+      Event e = eventService.getEventById(eventId);
+
+      Map<String, Object> resp = new HashMap<>();
+      resp.put("eventId", e.getEventId());
+      resp.put("Name", e.getEventName());
+      resp.put("Description", e.getDescription());
+      resp.put("Address", e.getAddress());
+      resp.put("City", e.getCity());
+      resp.put("startDate", e.getEventStartDate());
+      resp.put("endDate", e.getEventEndDate());
+      resp.put("volunteersNeeded", e.getMaxAllowedRegistrations());
+      resp.put("registrationAllowed", e.getRegistrationAllowed());
+      resp.put("rating", e.getRating());
+
+      return ResponseEntity.ok(resp);
+
+    } catch (IllegalArgumentException ex) {
+      return ResponseEntity.badRequest().body(ex.getMessage());
+    } catch (Exception ex) {
+      return ResponseEntity.status(500).body("Internal Server Error");
+    }
+  }
+
 
 
 
