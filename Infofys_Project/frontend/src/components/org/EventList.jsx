@@ -2,6 +2,8 @@ import { useState } from "react";
 import EventItem from "./EventItem";
 import CreateEventModal from "./CreateEventModal";
 import Loader from "../home/Loader";
+import { PlusCircle } from "lucide-react";
+
 
 const EventList = ({ events, onRefresh }) => {
   const [openCreate, setOpenCreate] = useState(false);
@@ -13,9 +15,10 @@ const EventList = ({ events, onRefresh }) => {
 
         <button
           onClick={() => setOpenCreate(true)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg"
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-3"
         >
-          + Create Event
+          <PlusCircle className="w-8 h-8 text-white hover:scale-110 transition cursor-pointer" />
+Create Event
         </button>
       </div>
 

@@ -46,28 +46,28 @@ const CreateEventModal = ({ onClose, onCreated }) => {
         <input
           name="eventName"
           placeholder="Event Title"
-          className="w-full border p-3 rounded-lg mb-3"
+          className="w-full border p-3 rounded-lg mb-3 focus:border-none focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
           onChange={handleChange}
         />
 
         <textarea
           name="description"
           placeholder="Description (optional)"
-          className="w-full border p-3 rounded-lg mb-3"
+          className="w-full border p-3 rounded-lg mb-3 focus:border-none focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
           onChange={handleChange}
         />
 
         <input
           name="address"
           placeholder="Address"
-          className="w-full border p-3 rounded-lg mb-3"
+          className="w-full border p-3 rounded-lg mb-3 focus:border-none focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
           onChange={handleChange}
         />
 
         <input
           name="city"
           placeholder="City"
-          className="w-full border p-3 rounded-lg mb-3"
+          className="w-full border p-3 rounded-lg mb-3 focus:border-none focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
           onChange={handleChange}
         />
 
@@ -75,13 +75,13 @@ const CreateEventModal = ({ onClose, onCreated }) => {
           <input
             type="date"
             name="eventStartDate"
-            className="border p-3 rounded-lg"
+            className="border p-3 rounded-lg focus:border-none focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
             onChange={handleChange}
           />
           <input
             type="date"
             name="eventEndDate"
-            className="border p-3 rounded-lg"
+            className="border p-3 rounded-lg focus:border-none focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
             onChange={handleChange}
           />
         </div>
@@ -90,7 +90,7 @@ const CreateEventModal = ({ onClose, onCreated }) => {
           type="number"
           name="maxAllowedRegistrations"
           placeholder="Max Volunteers"
-          className="w-full border p-3 rounded-lg mb-3"
+          className="w-full border p-3 rounded-lg mb-3 focus:border-none focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
           onChange={handleChange}
         />
 
@@ -108,13 +108,13 @@ const CreateEventModal = ({ onClose, onCreated }) => {
         <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 border rounded-lg"
+            className="px-4 py-2 rounded-lg bg-orange-500 text-white active:bg-orange-700 hover:scale-110 "
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg"
+            className="px-4 py-2 bg-green-600 text-white rounded-lg active:bg-green-800 hover:scale-110"
           >
             Create Event
           </button>

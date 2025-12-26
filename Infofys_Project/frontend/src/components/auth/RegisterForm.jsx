@@ -37,7 +37,7 @@ const RegisterForm = () => {
           onClick={() => setRole("VOLUNTEER")}
           className={`flex-1 py-2 rounded-lg ${
             role === "VOLUNTEER"
-              ? "bg-blue-100 text-blue-600"
+              ? "bg-blue-100 text-blue-600 font-semibold"
               : "border"
           }`}
         >
@@ -49,7 +49,7 @@ const RegisterForm = () => {
           onClick={() => setRole("ORGANIZER")}
           className={`flex-1 py-2 rounded-lg ${
             role === "ORGANIZER"
-              ? "bg-green-100 text-green-600"
+              ? "bg-green-100 text-green-600 font-semibold"
               : "border"
           }`}
         >
@@ -60,7 +60,7 @@ const RegisterForm = () => {
       <input
         type="email"
         placeholder="Email"
-        className="w-full p-3 border rounded-lg"
+        className="w-full p-3 border rounded-lg focus:outline-none focus:border-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         onChange={(e) => setEmail(e.target.value)}
         required
       />
@@ -68,7 +68,7 @@ const RegisterForm = () => {
       <input
         type="password"
         placeholder="Password"
-        className="w-full p-3 border rounded-lg"
+        className="w-full p-3 border rounded-lg focus:outline-none focus:border-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         onChange={(e) => setPassword(e.target.value)}
         required
       />
@@ -76,7 +76,7 @@ const RegisterForm = () => {
       <input
         type="text"
         placeholder="Phone"
-        className="w-full p-3 border rounded-lg"
+        className="w-full p-3 border rounded-lg focus:outline-none focus:border-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         onChange={(e) => setPhone(e.target.value)}
         required
       />
@@ -84,12 +84,12 @@ const RegisterForm = () => {
       <input
         type="text"
         placeholder="Address"
-        className="w-full p-3 border rounded-lg"
+        className="w-full p-3 border rounded-lg focus:outline-none focus:border-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         onChange={(e) => setAddress(e.target.value)}
         required
       />
 
-      <button className="w-full bg-blue-600 text-white py-2 rounded-lg">
+      <button className="w-full bg-blue-600 text-white py-2 rounded-lg font-bold">
         Create Account
       </button>
     </form>

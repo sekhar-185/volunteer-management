@@ -2,6 +2,12 @@ import { toast } from "react-toastify";
 import { registerEvent, unregisterEvent } from "../../api/eventApi";
 import EventFeedback from "./EventFeedback";
 
+import {
+  Plus, Calendar, Users, MapPin, Clock, LogOut,
+  ChevronRight, TrendingUp, CheckCircle2, AlertCircle,
+  Heart, Edit, Trash2, UserCheck
+} from 'lucide-react';
+
 const VolunteerEventCard = ({ event, isRegistered, refresh }) => {
   const isCompleted = new Date(event.endDate) < new Date();
 
@@ -29,14 +35,14 @@ const VolunteerEventCard = ({ event, isRegistered, refresh }) => {
     <div className="bg-white rounded-2xl p-6 shadow flex flex-col justify-between">
       {/* EVENT INFO */}
       <div>
-        <h3 className="text-lg font-bold">{event.Name}</h3>
+        <h3 className="text-lg font-bold mb-4">{event.Name}</h3>
         <p className="text-sm text-gray-500 mb-2">
           {event.Description}
         </p>
 
         <div className="text-sm text-gray-500 space-y-1">
-          <p>📍 {event.City}</p>
-          <p>📅 {event.startDate} → {event.endDate}</p>
+          <p className="flex gap-2 items-center mb-2"><MapPin className="h-5 w-5 text-red-500"/> {event.City}</p>
+          <p className="flex gap-2 items-center mb-2"><Calendar className="h-5 w-5 text-blue-500"/> {event.startDate} → {event.endDate}</p>
         </div>
       </div>
 

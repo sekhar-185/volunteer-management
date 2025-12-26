@@ -7,7 +7,7 @@ import AuthPage from "./pages/AuthPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import VolunteerDashboard from "./pages/volunteer/Dashboard";
 import OrganizerDashboard from "./pages/organizer/Dashboard";
-
+import Participants from "./pages/organizer/Participants";
 import Profile from "./pages/profile/Profile";
 
 
@@ -37,6 +37,12 @@ function App() {
                    }
                  />
                  <Route path="/profile" element={<Profile />} />
+
+                 <Route
+                   path="/organizer/events/:eventId/participants"
+                   element={<Participants />}
+                 />
+
 
 
       </Routes>

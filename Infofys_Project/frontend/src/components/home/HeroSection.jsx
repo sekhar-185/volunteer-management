@@ -1,3 +1,4 @@
+import {  CheckCircle } from "lucide-react";
 const HeroSection = () => {
   return (
     <section className="relative bg-gradient-to-br from-blue-50 via-white to-green-50 py-20 px-6">
@@ -59,7 +60,7 @@ const HeroSection = () => {
             >
               <div className="h-10 w-10 rounded-full bg-blue-200"></div>
               <div className="flex-1 mx-4 h-3 bg-gray-200 rounded"></div>
-              <span className="text-green-600 font-bold">✔</span>
+              <span className="text-green-600 font-bold"><CheckCircle className="w-5 h-5" /></span>
             </div>
           ))}
         </div>

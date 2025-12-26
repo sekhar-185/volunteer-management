@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
 import api from "../../api/axios";
-
+import {  CheckCircle
+  } from "lucide-react";
 const EventFeedback = ({ eventId, existingRating, onSubmitted }) => {
   const [rating, setRating] = useState(existingRating || 0);
   const [submitting, setSubmitting] = useState(false);
@@ -57,8 +58,8 @@ const EventFeedback = ({ eventId, existingRating, onSubmitted }) => {
       )}
 
       {existingRating && (
-        <p className="text-green-600 text-sm font-medium">
-          ✔ Feedback submitted
+        <p className="text-green-600 text-sm font-medium flex items-center gap-2">
+          <CheckCircle className="h-5 w-5"/> Feedback submitted
         </p>
       )}
     </div>

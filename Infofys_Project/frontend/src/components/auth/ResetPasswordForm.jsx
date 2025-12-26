@@ -40,7 +40,7 @@ const ResetPasswordForm = ({ onBackToLogin }) => {
         placeholder="Email"
         value={emailId}
         onChange={(e) => setEmailId(e.target.value)}
-        className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-full p-3 border rounded-lg focus:border-none focus:outline-none focus:ring-2 focus:ring-blue-500"
         required
       />
 
@@ -49,7 +49,7 @@ const ResetPasswordForm = ({ onBackToLogin }) => {
         placeholder="Current Password"
         value={oldPassword}
         onChange={(e) => setOldPassword(e.target.value)}
-        className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-full p-3 border rounded-lg focus:border-none focus:outline-none focus:ring-2 focus:ring-blue-500"
         required
       />
 
@@ -58,14 +58,14 @@ const ResetPasswordForm = ({ onBackToLogin }) => {
         placeholder="New Password"
         value={newPassword}
         onChange={(e) => setNewPassword(e.target.value)}
-        className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-full p-3 border rounded-lg focus:border-none focus:outline-none focus:ring-2 focus:ring-blue-500"
         required
       />
 
       <button
         type="submit"
         disabled={loading}
-        className={`w-full py-2 rounded-lg text-white transition ${
+        className={`w-full py-2 rounded-lg text-white transition font-semibold ${
           loading
             ? "bg-blue-400 cursor-not-allowed"
             : "bg-blue-600 hover:bg-blue-700"

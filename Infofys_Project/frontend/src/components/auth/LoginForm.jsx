@@ -42,7 +42,7 @@ const LoginForm = ({onForgot}) => {
       <input
         type="email"
         placeholder="Email"
-        className="w-full p-3 border rounded-lg"
+        className="w-full p-3 border rounded-lg focus:outline-none focus:border-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 "
         onChange={(e) => setEmail(e.target.value)}
         required
       />
@@ -57,12 +57,12 @@ const LoginForm = ({onForgot}) => {
       <input
         type="password"
         placeholder="Password"
-        className="w-full p-3 border rounded-lg"
+        className="w-full p-3 border rounded-lg focus:outline-none focus:border-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 "
         onChange={(e) => setPassword(e.target.value)}
         required
       />
 
-      <button className="w-full bg-blue-600 text-white py-2 rounded-lg">
+      <button className="w-full bg-blue-600 text-white py-2 rounded-lg font-bold">
         Sign In
       </button>
     </form>
