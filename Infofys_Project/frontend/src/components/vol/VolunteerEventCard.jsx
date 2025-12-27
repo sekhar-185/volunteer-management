@@ -32,7 +32,45 @@ const VolunteerEventCard = ({ event, isRegistered, refresh }) => {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 shadow flex flex-col justify-between">
+    <div className="relative
+                        rounded-2xl
+                        p-6
+                        flex flex-col justify-between
+                        bg-white/70
+                        backdrop-blur-xl
+                        border border-white/40
+                        shadow-[0_10px_30px_rgba(0,0,0,0.08)]
+                        hover:shadow-[0_25px_60px_rgba(0,0,0,0.15)]
+                        transition-all duration-300
+                        hover:-translate-y-1
+                        overflow-hidden flex flex-col justify-between ">
+
+                        {/* GLOWING STRIP */}
+                        <div
+                          className={`
+                            absolute top-0 left-0 right-0 h-1
+                            bg-gradient-to-r
+                            ${
+                              isCompleted
+                                ? "from-gray-400 via-gray-500 to-gray-600"
+                                : isRegistered
+                                ? "from-green-400 via-emerald-400 to-lime-400"
+                                : "from-blue-400 via-sky-400 to-cyan-400"
+                            }
+                            shadow-[0_0_20px_rgba(59,130,246,0.5)]
+                          `}
+                        />
+
+                        <div
+                          className="
+                            absolute -top-24 -right-24
+                            w-64 h-64 rounded-full
+                            bg-gradient-to-br from-indigo-400/5 to-cyan-400/5
+                            blur-3xl
+                            pointer-events-none
+                          "
+                        />
+
       {/* EVENT INFO */}
       <div>
         <h3 className="text-lg font-bold mb-4">{event.Name}</h3>

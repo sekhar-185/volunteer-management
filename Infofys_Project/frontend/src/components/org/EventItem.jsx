@@ -68,8 +68,41 @@ const EventItem = ({ event, onUpdated }) => {
                                                                                                    border
                                                                                                    border-gray-100">
         <div >
-        <div className="absolute inset-x-0 top-0 h-1 rounded-t-2xl
+        {/*glowing Strip*/}
+       {/* <div className="absolute inset-x-0 top-0 h-1 rounded-t-2xl
                         bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500" />
+
+          */}
+          {/* STATUS GLOW STRIP */}
+          <div
+            className={`
+              absolute inset-x-0 top-0 h-1 rounded-t-2xl
+              bg-gradient-to-r
+              ${
+                status === "UPCOMING"
+                  ? "from-blue-500 via-sky-400 to-cyan-400"
+                  : status === "ONGOING"
+                  ? "from-green-500 via-emerald-400 to-lime-400"
+                  : "from-gray-400 via-slate-400 to-gray-500"
+              }
+              shadow-[0_0_16px_rgba(59,130,246,0.6)]
+            `}
+          />
+
+          {/* AMBIENT GLOW */}
+         {/* <div
+            className={`
+              absolute -top-24 -right-24 w-64 h-64 rounded-full blur-3xl pointer-events-none
+              ${
+                status === "UPCOMING"
+                  ? "bg-blue-400/20"
+                  : status === "ONGOING"
+                  ? "bg-green-400/20"
+                  : "bg-gray-400/20"
+              }
+            `}
+          />*/}
+
           <h3 className="flex flex-row gap-x-4 text-lg font-semibold"><FileText className="w-5 h-5 text-blue-500 mb-6" /> {event.eventName}</h3>
            <p className="text-sm text-gray-500 flex flex-row gap-4 mb-3">  {event.description}</p>
           <p className="text-sm text-gray-800 flex flex-row gap-4 mb-3"> <MapPin className="w-5 h-5 text-red-500 " /> {event.address}</p>
