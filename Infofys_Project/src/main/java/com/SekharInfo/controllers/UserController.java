@@ -45,11 +45,22 @@ public class UserController {
             if (req == null || req.getEmailId() == null || req.getPassword() == null) {
                 return ResponseEntity.badRequest().body("emailId and password required");
             }
+
+            // 1️⃣ create token (existing logic)
             String token = svc.loginAndCreateToken(req.getEmailId(), req.getPassword());
-            Map<String, String> resp = new HashMap<>();
+
+            // 2️⃣ fetch user to get role
+            User user = svc.getProfile(req.getEmailId());
+
+            // 3️⃣ build response
+            Map<String, Object> resp = new HashMap<>();
             resp.put("message", "Login successful");
+            resp.put("emailId", user.getEmailId());
+            resp.put("role", user.getRole());     // ✅ CRITICAL
             resp.put("token", token);
+
             return ResponseEntity.ok(resp);
+
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.status(404).body(ex.getMessage());
         } catch (SecurityException ex) {
@@ -59,26 +70,30 @@ public class UserController {
         }
     }
 
+
     @PutMapping("/update")
-    public ResponseEntity<?> update(@RequestBody UpdateRequest req) {
+    public ResponseEntity<?> updateMyProfile(
+            @RequestBody UpdateRequest req,
+            HttpServletRequest request
+    ) {
         try {
-            if (req == null || req.getEmailId() == null || req.getEmailId().isBlank()) {
-                return ResponseEntity.badRequest().body("emailId required");
+            String authEmail = (String) request.getAttribute("authEmail");
+
+            if (authEmail == null || authEmail.isBlank()) {
+                return ResponseEntity.status(401).body("Unauthorized");
             }
 
+            svc.update(authEmail, req.getPhone(), req.getAddress());
+            return ResponseEntity.ok("Profile updated successfully");
 
-            String email = req.getEmailId().trim().toLowerCase();
-
-            svc.update(email, req.getPhone(), req.getAddress());
-            return ResponseEntity.ok("Update successful");
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.status(404).body(ex.getMessage());
         } catch (Exception ex) {
-            // log stack trace to console for debugging (temporary)
             ex.printStackTrace();
             return ResponseEntity.status(500).body("Internal Server Error");
         }
     }
+
 
     @PutMapping("/resetPassword")
     public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordRequest req) {
@@ -125,6 +140,31 @@ public class UserController {
             }
 
             User u = svc.getProfile(email);  // service method already exists
+
+            UserResponse resp = new UserResponse();
+            resp.setEmailId(u.getEmailId());
+            resp.setPhone(u.getPhone());
+            resp.setAddress(u.getAddress());
+            resp.setRole(u.getRole());
+
+            return ResponseEntity.ok(resp);
+
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(404).body(ex.getMessage());
+        } catch (Exception ex) {
+            return ResponseEntity.status(500).body("Internal Server Error");
+        }
+    }
+    @GetMapping("/me")
+    public ResponseEntity<?> getMyProfile(HttpServletRequest request) {
+        try {
+            String authEmail = (String) request.getAttribute("authEmail");
+
+            if (authEmail == null || authEmail.isBlank()) {
+                return ResponseEntity.status(401).body("Unauthorized");
+            }
+
+            User u = svc.getProfile(authEmail);
 
             UserResponse resp = new UserResponse();
             resp.setEmailId(u.getEmailId());

@@ -12,6 +12,15 @@ export default defineConfig({
           primary: "#2563eb",
           secondary: "#9333ea",
         },
+          keyframes: {
+            slideDown: {
+              from: { opacity: 0, transform: "translateY(-10px)" },
+              to: { opacity: 1, transform: "translateY(0)" },
+            },
+          },
+          animation: {
+            slideDown: "slideDown 0.35s ease-out",
+          },
       },
     },
 })

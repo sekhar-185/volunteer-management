@@ -64,10 +64,35 @@ export const getMyProfile = async () => {
   return res.data;
 };
 
+
+export const getEventAnalytics = async (eventId) => {
+  const res = await api.get(`/event/${eventId}/analytics`);
+  return res.data;
+};
+
+export const getPublicEventAnalytics = async (eventId) => {
+  const res = await api.get(`/event/${eventId}/analytics/public`);
+  return res.data;
+};
+
+
+
 /**
  * Update logged-in user's profile
  */
 export const updateMyProfile = async (payload) => {
   const res = await api.put("/user/update", payload);
+  return res.data;
+};
+
+
+export const getEventDetails = async (eventId) => {
+  const res = await api.get(`/event/details/${eventId}`);
+  return res.data;
+};
+
+
+export const getEventDailyTrend = async (eventId) => {
+  const res = await api.get(`/event/${eventId}/analytics/daily`);
   return res.data;
 };

@@ -2,14 +2,27 @@ import { toast } from "react-toastify";
 import { registerEvent, unregisterEvent } from "../../api/eventApi";
 import EventFeedback from "./EventFeedback";
 
+import { useNavigate } from "react-router-dom";
+
+
 import {
   Plus, Calendar, Users, MapPin, Clock, LogOut,
   ChevronRight, TrendingUp, CheckCircle2, AlertCircle,
   Heart, Edit, Trash2, UserCheck
 } from 'lucide-react';
 
+
 const VolunteerEventCard = ({ event, isRegistered, refresh }) => {
-  const isCompleted = new Date(event.endDate) < new Date();
+
+const navigate = useNavigate();
+
+  const now = new Date();
+  const start = new Date(event.startDate);
+  const end = new Date(event.endDate);
+
+  const isUpcoming = start > now;
+  const isOngoing = start <= now && end >= now;
+  const isCompleted = end < now;
 
   const handleRegister = async () => {
     try {
@@ -32,7 +45,8 @@ const VolunteerEventCard = ({ event, isRegistered, refresh }) => {
   };
 
   return (
-    <div className="relative
+    <div   onClick={() => navigate(`/volunteer/events/${event.eventId}`)}
+     className="relative
                         rounded-2xl
                         p-6
                         flex flex-col justify-between
@@ -72,43 +86,99 @@ const VolunteerEventCard = ({ event, isRegistered, refresh }) => {
                         />
 
       {/* EVENT INFO */}
-      <div>
-        <h3 className="text-lg font-bold mb-4">{event.Name}</h3>
-        <p className="text-sm text-gray-500 mb-2">
-          {event.Description}
-        </p>
+       <h1 className="text-xl font-bold mb-2">{event.Name}</h1>
+         <div className="grid sm:grid-cols-2 gap-5 text-gray-700 mb-6">
 
-        <div className="text-sm text-gray-500 space-y-1">
-          <p className="flex gap-2 items-center mb-2"><MapPin className="h-5 w-5 text-red-500"/> {event.City}</p>
-          <p className="flex gap-2 items-center mb-2"><Calendar className="h-5 w-5 text-blue-500"/> {event.startDate} → {event.endDate}</p>
-        </div>
-      </div>
+
+                {/* START DATE */}
+                <div className="flex items-start gap-3">
+                  <Calendar className="w-5 h-5 text-blue-500 mt-1" />
+                  <div>
+                    <p className="text-xs text-gray-500 font-medium">Start Date</p>
+                    <p className="font-semibold">{event.startDate}</p>
+                  </div>
+                </div>
+
+                {/* END DATE */}
+                <div className="flex items-start gap-3">
+                  <Clock className="w-5 h-5 text-orange-500 mt-1" />
+                  <div>
+                    <p className="text-xs text-gray-500 font-medium">End Date</p>
+                    <p className="font-semibold">{event.endDate}</p>
+                  </div>
+                </div>
+
+                {/* LOCATION */}
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-5 h-5 text-red-500 mt-1" />
+                  <div>
+                    <p className="text-xs text-gray-500 font-medium">Location</p>
+                    <p className="font-semibold">
+                      {event.City}, {event.Address}
+                    </p>
+                  </div>
+                </div>
+
+                {/* VOLUNTEERS */}
+                <div className="flex items-start gap-3">
+                  <Users className="w-5 h-5 text-green-500 mt-1" />
+                  <div>
+                    <p className="text-xs text-gray-500 font-medium">Volunteers Needed</p>
+                    <p className="font-semibold">{event.volunteersNeeded}</p>
+                  </div>
+                </div>
+
+              </div>
+
 
       {/* ACTION BUTTONS */}
-      <div className="mt-4">
-        {isCompleted ? (
-          <button
-            disabled
-            className="w-full py-2 rounded-lg bg-gray-200 text-gray-500"
-          >
-            Completed
-          </button>
-        ) : isRegistered ? (
-          <button
-            onClick={handleUnregister}
-            className="w-full py-2 rounded-lg border border-red-400 text-red-600 hover:bg-red-50"
-          >
-            Unregister
-          </button>
-        ) : (
-          <button
-            onClick={handleRegister}
-            className="w-full py-2 rounded-lg bg-green-600 text-white hover:bg-green-700"
-          >
-            Register
-          </button>
-        )}
-      </div>
+     <div className="mt-4">
+       {isCompleted ? (
+         <button
+           disabled
+           className="w-full py-2 rounded-lg bg-gray-200 text-gray-500 cursor-not-allowed"
+         >
+           Completed
+         </button>
+       ) : isOngoing ? (
+         <button
+           disabled
+           className="
+             w-full py-2 rounded-lg
+             bg-yellow-100 text-yellow-700
+             font-semibold cursor-not-allowed flex items-center justify-center gap-2
+           "
+         >
+         <Clock className="w-4 h-4" />
+           Ongoing
+         </button>
+       ) : isRegistered ? (
+         <button
+           onClick={handleUnregister}
+           className="
+             w-full py-2 rounded-lg
+             border border-red-400
+             text-red-600 hover:bg-red-50
+           "
+         >
+           Unregister
+         </button>
+       ) : (
+         <button
+           onClick={handleRegister}
+           className="
+             w-full py-2 rounded-lg
+             bg-gradient-to-r from-green-600 to-emerald-600
+             text-white font-semibold
+             hover:from-green-700 hover:to-emerald-700
+             transition
+           "
+         >
+           Register
+         </button>
+       )}
+     </div>
+
 
       {/* ⭐ FEEDBACK SECTION */}
       {isCompleted && isRegistered && (

@@ -36,4 +36,14 @@ public class Registration {
 
     @Column(name = "modified_at")
     private LocalDateTime modifiedAt;
+
+    @Column(name = "reminder_3d_sent")
+    private Boolean reminder3dSent = false;
+
+    @Column(name = "reminder_1d_sent")
+    private Boolean reminder1dSent = false;
+
+    @Column(name = "reminder_day_sent")
+    private Boolean reminderDaySent = false;
+
 }

@@ -13,6 +13,8 @@ import com.SekharInfo.dto.EventUpdateRequest;
 import com.SekharInfo.dto.EventRegisterRequest;
 import com.SekharInfo.dto.EventCheckinRequest;
 import com.SekharInfo.dto.EventFeedbackRequest;
+import com.SekharInfo.dto.EventAnalyticsResponse;
+import  com.SekharInfo.dto.EventDailyTrendResponse;
 
 
 
@@ -392,6 +394,127 @@ public class EventController {
       return ResponseEntity.status(500).body("Internal Server Error");
     }
   }
+
+
+
+  @GetMapping("/my-events")
+  public ResponseEntity<?> getMyEvents(HttpServletRequest request) {
+
+    try {
+      String authEmail = (String) request.getAttribute("authEmail");
+      String authRole  = (String) request.getAttribute("authRole");
+
+      if (authEmail == null || authRole == null) {
+        return ResponseEntity.status(401).body("Unauthorized");
+      }
+
+      List<Event> events = eventService.getMyEvents(authEmail, authRole);
+
+      return ResponseEntity.ok(events);
+
+    } catch (SecurityException ex) {
+      return ResponseEntity.status(403).body(ex.getMessage());
+    } catch (Exception ex) {
+      return ResponseEntity.status(500).body("Internal Server Error");
+    }
+  }
+
+
+
+  @GetMapping("/my-registrations")
+  public ResponseEntity<?> getMyRegistrations(HttpServletRequest request) {
+
+    try {
+      String authEmail = (String) request.getAttribute("authEmail");
+      String authRole  = (String) request.getAttribute("authRole");
+
+      if (authEmail == null || authRole == null) {
+        return ResponseEntity.status(401).body("Unauthorized");
+      }
+
+      List<Event> events =
+              eventService.getMyRegisteredEvents(authEmail, authRole);
+
+      List<Map<String, Object>> response = events.stream().map(e -> {
+        Map<String, Object> m = new HashMap<>();
+        m.put("eventId", e.getEventId());
+        m.put("Name", e.getEventName());
+        m.put("Description", e.getDescription());
+        m.put("Address", e.getAddress());
+        m.put("City", e.getCity());
+        m.put("startDate", e.getEventStartDate());
+        m.put("endDate", e.getEventEndDate());
+        m.put("registrationAllowed", e.getRegistrationAllowed());
+        m.put("rating", e.getRating());
+        return m;
+      }).toList();
+
+      return ResponseEntity.ok(response);
+
+    } catch (SecurityException ex) {
+      return ResponseEntity.status(403).body(ex.getMessage());
+    } catch (Exception ex) {
+      return ResponseEntity.status(500).body("Internal Server Error");
+    }
+  }
+  @GetMapping("/{eventId}/analytics")
+  public EventAnalyticsResponse getEventAnalytics(
+          @PathVariable Long eventId,
+          @RequestAttribute("authEmail") String authEmail,
+          @RequestAttribute("authRole") String authRole
+  ) {
+    return eventService.getEventAnalytics(
+            eventId,
+            authEmail,
+            authRole
+    );
+  }
+
+  @GetMapping("/{eventId}/analytics/public")
+  public EventAnalyticsResponse getPublicAnalytics(
+          @PathVariable Long eventId
+  ) {
+    return eventService.getEventAnalyticsForVolunteer(eventId);
+  }
+
+
+
+
+  @GetMapping("/{eventId}/analytics/daily")
+  public ResponseEntity<?> getDailyTrend(
+          @PathVariable Long eventId,
+          HttpServletRequest request
+  ) {
+    try {
+      String authEmail = (String) request.getAttribute("authEmail");
+      String authRole  = (String) request.getAttribute("authRole");
+
+      if (authEmail == null || authRole == null) {
+        return ResponseEntity.status(401).body("Unauthorized");
+      }
+
+      List<EventDailyTrendResponse> trend =
+              eventService.getEventDailyTrend(
+                      eventId,
+                      authEmail,
+                      authRole
+              );
+
+      return ResponseEntity.ok(trend);
+
+    } catch (IllegalArgumentException ex) {
+      return ResponseEntity.badRequest().body(ex.getMessage());
+    } catch (SecurityException ex) {
+      return ResponseEntity.status(403).body(ex.getMessage());
+    } catch (Exception ex) {
+      ex.printStackTrace();
+      return ResponseEntity.status(500).body("Internal Server Error");
+    }
+  }
+
+
+
+
 
 
 

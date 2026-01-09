@@ -6,18 +6,27 @@ import { deleteEvent, getRegistrations, getParticipants } from "../../api/eventA
 import { getEventStatus } from "../../utils/eventStatus";
 import { useNavigate } from "react-router-dom";
 import { Users,Eye, Edit, Trash2,
-FileText, Calendar, MapPin, CheckCircle
+FileText, Calendar, MapPin, CheckCircle,Clock
   } from "lucide-react";
+
+import EventAnalytics from "./EventAnalytics";
+import { getEventAnalytics } from "../../api/eventApi";
+import { BarChart3 } from "lucide-react";
 
 
 const EventItem = ({ event, onUpdated }) => {
   const [editOpen, setEditOpen] = useState(false);
   const [viewOpen, setViewOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [isDeletingAnim, setIsDeletingAnim] = useState(false);
 
   const [registeredCount, setRegisteredCount] = useState(0);
   const [checkedInCount, setCheckedInCount] = useState(0);
   const navigate = useNavigate();
+
+  const [showAnalytics, setShowAnalytics] = useState(false);
+  const [analytics, setAnalytics] = useState(null);
+
 
 
   const status = getEventStatus(event);
@@ -38,35 +47,69 @@ const EventItem = ({ event, onUpdated }) => {
   useEffect(() => {
     loadCounts();
   }, []);
+const handleDelete = async () => {
+  if (!window.confirm("Delete this event?")) return;
 
-  const handleDelete = async () => {
-    if (!window.confirm("Delete this event?")) return;
+  try {
+    setDeleting(true);
+    setIsDeletingAnim(true);
 
-    try {
-      setDeleting(true);
+    // wait for animation to complete
+    setTimeout(async () => {
       await deleteEvent(event.eventId);
       toast.success("Event deleted");
       onUpdated();
-    } catch (err) {
-      toast.error(err.response?.data || "Delete failed");
-    } finally {
-      setDeleting(false);
-    }
-  };
+    }, 450);
+
+  } catch (err) {
+    toast.error(err.response?.data || "Delete failed");
+    setIsDeletingAnim(false);
+  } finally {
+    setDeleting(false);
+  }
+};
+const loadAnalytics = async () => {
+  try {
+    const data = await getEventAnalytics(event.eventId);
+    setAnalytics(data);
+  } catch {
+    toast.error("Failed to load analytics");
+  }
+};
 
   return (
     <>
-      <div className="bg-white rounded-2xl p-6 shadow flex justify-between items-center relative
-                                                                                                   rounded-2xl
-                                                                                                   p-6
-                                                                                                   shadow-[0_10px_30px_rgba(0,0,0,0.06)]
-                                                                                                   hover:shadow-[0_20px_40px_rgba(0,0,0,0.10)]
-                                                                                                   hover:shadow-xl
-                                                                                                   transition-all
-                                                                                                   duration-300
-                                                                                                   hover:-translate-y-1
-                                                                                                   border
-                                                                                                   border-gray-100">
+      <div className={`
+               bg-white rounded-2xl p-6 shadow flex justify-between items-center relative
+               shadow-[0_10px_30px_rgba(0,0,0,0.06)]
+               hover:shadow-[0_20px_40px_rgba(0,0,0,0.10)]
+               hover:shadow-xl
+               transition-all
+               duration-300
+               hover:-translate-y-1
+               border
+               border-gray-100
+               overflow-hidden
+               transform-gpu
+               ${
+                 isDeletingAnim
+                   ? `
+                     opacity-0
+                     scale-0
+                     rotate-6
+                     translate-x-40
+                     translate-y-10
+                     blur-sm
+                     transition-all
+                     duration-[450ms]
+                     ease-in
+                   `
+                   : `
+                     opacity-100
+                     scale-100
+                   `
+               }
+             `}>
         <div >
         {/*glowing Strip*/}
        {/* <div className="absolute inset-x-0 top-0 h-1 rounded-t-2xl
@@ -104,10 +147,38 @@ const EventItem = ({ event, onUpdated }) => {
           />*/}
 
           <h3 className="flex flex-row gap-x-4 text-lg font-semibold"><FileText className="w-5 h-5 text-blue-500 mb-6" /> {event.eventName}</h3>
-           <p className="text-sm text-gray-500 flex flex-row gap-4 mb-3">  {event.description}</p>
-          <p className="text-sm text-gray-800 flex flex-row gap-4 mb-3"> <MapPin className="w-5 h-5 text-red-500 " /> {event.address}</p>
-          <p className="text-sm text-gray-800 flex flex-row gap-4 mb-3">  <Calendar className="w-5 h-5 text-green-500" /> {event.eventStartDate}-{event.eventEndDate}</p>
+          <div className="grid sm:grid-cols-2 gap-5 text-gray-700 mb-6">
 
+
+                         {/* START DATE */}
+                         <div className="flex items-start gap-3">
+                           <Calendar className="w-5 h-5 text-blue-500 mt-1" />
+                           <div>
+                             <p className="text-xs text-gray-500 font-medium">Start Date</p>
+                             <p className="font-semibold">{event.eventStartDate}</p>
+                           </div>
+                         </div>
+
+                         {/* END DATE */}
+                         <div className="flex items-start gap-3">
+                           <Clock className="w-5 h-5 text-orange-500 mt-1" />
+                           <div>
+                             <p className="text-xs text-gray-500 font-medium">End Date</p>
+                             <p className="font-semibold">{event.eventEndDate}</p>
+                           </div>
+                         </div>
+
+                         {/* LOCATION */}
+                         <div className="flex items-start gap-3">
+                           <MapPin className="w-5 h-5 text-red-500 mt-1" />
+                           <div>
+                             <p className="text-xs text-gray-500 font-medium">Location</p>
+                             <p className="font-semibold">
+                               {event.city}, {event.address}
+                             </p>
+                           </div>
+                         </div>
+</div>
           {/* STATUS BADGE */}
           <div
             className={`inline-block mt-2 px-3 py-1 text-xs rounded-full font-semibold  absolute top-5 right-5
@@ -131,6 +202,18 @@ const EventItem = ({ event, onUpdated }) => {
         </div>
 
         <div className="flex gap-4 items-center">
+
+        <button
+          onClick={() => {
+            if (!showAnalytics) loadAnalytics();
+            setShowAnalytics(!showAnalytics);
+          }}
+          className="flex flex-col items-center text-indigo-600 hover:scale-110"
+        >
+          <BarChart3 className="w-5 h-5" />
+          Analytics
+        </button>
+
         {/* PARTICIPANTS PAGE */}
      <button
        onClick={() => navigate(`/organizer/events/${event.eventId}/participants`)}
@@ -201,10 +284,15 @@ const EventItem = ({ event, onUpdated }) => {
           }}
         />
       )}
+        {showAnalytics && analytics && (
+          <EventAnalytics data={analytics} eventId={event.eventId} />
+
+        )}
 
       {viewOpen && (
         <ViewRegistrationsModal
           eventId={event.eventId}
+          eventStatus={status}
           onClose={() => {
             setViewOpen(false);
             loadCounts();

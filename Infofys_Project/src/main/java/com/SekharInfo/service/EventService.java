@@ -16,7 +16,10 @@ import java.util.stream.Collectors;
 import java.util.HashMap;
 import java.time.LocalDate;
 
+import org.springframework.transaction.annotation.Transactional;
 
+import com.SekharInfo.dto.EventAnalyticsResponse;
+import com.SekharInfo.dto.EventDailyTrendResponse;
 
 @Service
 public class EventService {
@@ -24,11 +27,23 @@ public class EventService {
     private final EventRepository eventRepo;
     private final RegistrationRepository registrationRepo;
 
-    public EventService(EventRepository eventRepo,
-                        RegistrationRepository registrationRepo) {
+    private final NotificationService notificationService;
+    private final EmailService emailService;
+
+
+
+    public EventService(
+            EventRepository eventRepo,
+            RegistrationRepository registrationRepo,
+            NotificationService notificationService,
+            EmailService emailService
+    ) {
         this.eventRepo = eventRepo;
         this.registrationRepo = registrationRepo;
+        this.notificationService = notificationService;
+        this.emailService = emailService;
     }
+
 
 
     /**
@@ -127,8 +142,10 @@ public class EventService {
     }
 
 
+    @Transactional
     public Long deleteEvent(Long eventId, String authEmail, String authRole) {
 
+        // 1️⃣ Role check
         if (!"ORGANIZER".equalsIgnoreCase(authRole)) {
             throw new SecurityException("Only organizer can delete event");
         }
@@ -137,18 +154,59 @@ public class EventService {
             throw new IllegalArgumentException("eventId is required");
         }
 
+        // 2️⃣ Event must exist
         Event event = eventRepo.findById(eventId)
                 .orElseThrow(() -> new IllegalArgumentException("Event not found"));
 
-        // ownership check
+        // 3️⃣ Ownership check
         if (!event.getOrganizerId().equals(authEmail)) {
             throw new SecurityException("You are not the organizer of this event");
         }
 
-        eventRepo.delete(event);
+        // 4️⃣ Fetch ALL registrations once (before deletion)
+        List<Registration> regs = registrationRepo.findByEventId(eventId);
+
+        // 5️⃣ Notify volunteers (no DB delete yet)
+        for (Registration reg : regs) {
+
+            // notify only valid volunteers
+            if ("REGISTERED".equalsIgnoreCase(reg.getStatus())) {
+
+                String message =
+                        "Event '" + event.getEventName() +
+                                "' has been cancelled by the organizer.";
+
+                // 🔔 Save notification
+                notificationService.notifyUser(
+                        reg.getVolunteerId(),
+                        message,
+                        "EVENT_CANCELLED"
+                );
+
+                // ✉️ Send email (console / SMTP later)
+                emailService.sendEventDeletedEmail(
+                        reg.getVolunteerId(),
+                        event.getEventName()
+                );
+            }
+        }
+
+        // 6️⃣ DELETE CHILD RECORDS FIRST (FK SAFE)
+        registrationRepo.deleteByEventId(eventId);
+
+        // 7️⃣ DELETE EVENT
+        eventRepo.deleteById(eventId);
+
+        // ✉️ Email organizer confirmation
+        emailService.sendOrganizerEventDeletedEmail(
+                authEmail,
+                event.getEventName()
+        );
+
 
         return eventId;
     }
+
 
 
 
@@ -207,6 +265,30 @@ public class EventService {
             existing.setStatus("REGISTERED");
             existing.setModifiedAt(LocalDateTime.now());
             registrationRepo.save(existing);
+
+            String organizerEmail = event.getOrganizerId();
+
+            notificationService.notifyUser(
+                    organizerEmail,
+                    authEmail + " registered for your event '" + event.getEventName() + "'",
+                    "VOLUNTEER_REGISTERED"
+            );
+
+            emailService.sendVolunteerRegisteredEmail(
+                    organizerEmail,
+                    authEmail,
+                    event.getEventName()
+            );
+
+            // ✉️ Email volunteer confirmation
+            emailService.sendVolunteerRegisterSuccessEmail(
+                    authEmail,
+                    event.getEventName(),
+                    event.getEventStartDate().toString(),
+                    event.getCity() + ", " + event.getAddress()
+            );
+
+
             return "registered";
         }
 
@@ -220,6 +302,41 @@ public class EventService {
         reg.setModifiedAt(LocalDateTime.now());
 
         registrationRepo.save(reg);
+
+        // 🔔 Notify organizer
+        String organizerEmail = event.getOrganizerId();
+
+        String message =
+                authEmail + " registered for your event '" +
+                        event.getEventName() + "'";
+
+        notificationService.notifyUser(
+                organizerEmail,
+                message,
+                "VOLUNTEER_REGISTERED"
+        );
+
+// ✉️ Email organizer
+        try {
+            emailService.sendVolunteerRegisteredEmail(
+                    organizerEmail,
+                    authEmail,
+                    event.getEventName()
+            );
+
+            // ✉️ Email volunteer confirmation
+            emailService.sendVolunteerRegisterSuccessEmail(
+                    authEmail,
+                    event.getEventName(),
+                    event.getEventStartDate().toString(),
+                    event.getCity() + ", " + event.getAddress()
+            );
+
+
+        } catch (Exception e) {
+            System.err.println("⚠️ Email failed (REGISTER), continuing...");
+        }
+
 
         return "registered";
     }
@@ -245,6 +362,40 @@ public class EventService {
         reg.setStatus("WITHDRAWN");
         reg.setModifiedAt(LocalDateTime.now());
         registrationRepo.save(reg);
+
+
+        Event event = eventRepo.findById(eventId)
+                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
+
+// 🔔 Notify organizer
+        String message =
+                authEmail + " unregistered from your event '" +
+                        event.getEventName() + "'";
+
+        notificationService.notifyUser(
+                event.getOrganizerId(),
+                message,
+                "VOLUNTEER_UNREGISTERED"
+        );
+
+// ✉️ Email organizer
+        try {
+            emailService.sendVolunteerUnregisteredEmail(
+                    event.getOrganizerId(),
+                    authEmail,
+                    event.getEventName()
+            );
+
+            // ✉️ Email volunteer confirmation
+            emailService.sendVolunteerUnregisterSuccessEmail(
+                    authEmail,
+                    event.getEventName()
+            );
+
+        } catch (Exception e) {
+            System.err.println("⚠️ Email failed (UNREGISTER), continuing...");
+        }
+
 
         return "un-registered";
     }
@@ -476,6 +627,161 @@ public class EventService {
         return eventRepo.findById(eventId)
                 .orElseThrow(() -> new IllegalArgumentException("Event not found"));
     }
+
+    public List<Event> getMyEvents(String authEmail, String authRole) {
+
+        if (!"ORGANIZER".equalsIgnoreCase(authRole)) {
+            throw new SecurityException("Only organizers can view their events");
+        }
+
+        return eventRepo.findByOrganizerId(authEmail);
+    }
+
+
+    public List<Event> getMyRegisteredEvents(String authEmail, String authRole) {
+
+        if (!"VOLUNTEER".equalsIgnoreCase(authRole)) {
+            throw new SecurityException("Only volunteers can view their registrations");
+        }
+
+        List<Registration> regs =
+                registrationRepo.findByVolunteerIdAndStatus(authEmail, "REGISTERED");
+
+        if (regs.isEmpty()) {
+            return List.of();
+        }
+
+        List<Long> eventIds = regs.stream()
+                .map(Registration::getEventId)
+                .toList();
+
+        return eventRepo.findAllById(eventIds);
+    }
+
+
+    public EventAnalyticsResponse getEventAnalytics(
+            Long eventId,
+            String authEmail,
+            String authRole
+    ) {
+        if (!"ORGANIZER".equalsIgnoreCase(authRole)) {
+            throw new SecurityException("Only organizer can view analytics");
+        }
+
+        Event event = eventRepo.findById(eventId)
+                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
+
+        if (!event.getOrganizerId().equals(authEmail)) {
+            throw new SecurityException("Not your event");
+        }
+
+        int registered = registrationRepo
+                .findByEventIdAndStatus(eventId, "REGISTERED")
+                .size();
+
+        int checkedIn = (int) registrationRepo
+                .findByEventIdAndStatus(eventId, "REGISTERED")
+                .stream()
+                .filter(r -> Boolean.TRUE.equals(r.getCheckIn()))
+                .count();
+
+        int remaining =
+                event.getMaxAllowedRegistrations() - registered;
+
+        return new EventAnalyticsResponse(
+                registered,
+                checkedIn,
+                Math.max(remaining, 0)
+        );
+    }
+
+
+    public EventAnalyticsResponse getEventAnalyticsForVolunteer(Long eventId) {
+
+        Event event = eventRepo.findById(eventId)
+                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
+
+        int registered = registrationRepo
+                .findByEventIdAndStatus(eventId, "REGISTERED")
+                .size();
+
+        int checkedIn = (int) registrationRepo
+                .findByEventIdAndStatus(eventId, "REGISTERED")
+                .stream()
+                .filter(r -> Boolean.TRUE.equals(r.getCheckIn()))
+                .count();
+
+        int remaining =
+                event.getMaxAllowedRegistrations() - registered;
+
+        return new EventAnalyticsResponse(
+                registered,
+                checkedIn,
+                Math.max(remaining, 0)
+        );
+    }
+
+
+    public List<EventDailyTrendResponse> getEventDailyTrend(
+            Long eventId,
+            String authEmail,
+            String authRole
+    ) {
+        if (eventId == null) {
+            throw new IllegalArgumentException("eventId is required");
+        }
+
+        Event event = eventRepo.findById(eventId)
+                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
+
+        // 🔐 Access control
+        if ("ORGANIZER".equalsIgnoreCase(authRole)) {
+            if (!event.getOrganizerId().equals(authEmail)) {
+                throw new SecurityException("Not your event");
+            }
+        } else if ("VOLUNTEER".equalsIgnoreCase(authRole)) {
+            // volunteer must be registered
+            registrationRepo
+                    .findByVolunteerIdAndEventId(authEmail, eventId)
+                    .orElseThrow(() ->
+                            new SecurityException("Not registered for this event"));
+        } else {
+            throw new SecurityException("Invalid role");
+        }
+
+        // 🔁 FETCH ONCE (existing repo method)
+        List<Registration> regs = registrationRepo.findByEventId(eventId);
+
+        // 🧠 GROUP BY DATE
+        return regs.stream()
+                .filter(r -> "REGISTERED".equals(r.getStatus()))
+                .collect(
+                        java.util.stream.Collectors.groupingBy(
+                                r -> r.getCreatedAt().toLocalDate()
+                        )
+                )
+                .entrySet()
+                .stream()
+                .sorted(java.util.Map.Entry.comparingByKey())
+                .map(entry -> {
+                    int registered = entry.getValue().size();
+                    int checkedIn = (int) entry.getValue().stream()
+                            .filter(r -> Boolean.TRUE.equals(r.getCheckIn()))
+                            .count();
+
+                    return new EventDailyTrendResponse(
+                            entry.getKey(),
+                            registered,
+                            checkedIn
+                    );
+                })
+                .toList();
+    }
+
+
+
+
+
 
 
 

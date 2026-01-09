@@ -3,12 +3,13 @@ import Navbar from "../../components/common/Navbar";
 import StatsCards from "../../components/org/StatsCards";
 import EventList from "../../components/org/EventList";
 import { getMyEvents } from "../../api/eventApi";
-import Spinner from "../../components/common/Spinner";
-
 
 const OrganizerDashboard = () => {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  // ✅ NEW: tab state
+  const [activeTab, setActiveTab] = useState("ALL");
 
   const loadEvents = async () => {
     try {
@@ -42,6 +43,13 @@ const OrganizerDashboard = () => {
     (e) => new Date(e.eventEndDate) < today
   );
 
+  // ✅ FILTER EVENTS BASED ON TAB
+  let filteredEvents = events;
+
+  if (activeTab === "UPCOMING") filteredEvents = upcoming;
+  if (activeTab === "ONGOING") filteredEvents = ongoing;
+  if (activeTab === "COMPLETED") filteredEvents = completed;
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
@@ -51,7 +59,7 @@ const OrganizerDashboard = () => {
           Welcome back! 👋
         </h1>
 
-        {/* 🔥 NOW THESE UPDATE INSTANTLY */}
+        {/* 🔥 STATS */}
         <StatsCards
           totalEvents={events.length}
           upcoming={upcoming.length}
@@ -59,11 +67,31 @@ const OrganizerDashboard = () => {
           completed={completed.length}
         />
 
+        {/* ✅ TAB FILTER */}
+        <div className="flex gap-6 mb-6 border-b">
+          {["ALL", "UPCOMING", "ONGOING", "COMPLETED"].map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`pb-2 font-semibold transition
+                ${
+                  activeTab === tab
+                    ? "border-b-2 border-blue-600 text-blue-600"
+                    : "text-gray-500 hover:text-gray-700"
+                }
+              `}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        {/* 🔄 EVENTS */}
         {loading ? (
-          <div className="animate-spin inline-block size-6 border-3 border-current border-t-transparent text-orange-600 rounded-full" role="status" aria-label="loading"> <span className="sr-only">Loading...</span> </div>
+          <div className="animate-spin inline-block size-6 border-3 border-current border-t-transparent text-orange-600 rounded-full" />
         ) : (
           <EventList
-            events={events}
+            events={filteredEvents}
             onRefresh={loadEvents}
           />
         )}

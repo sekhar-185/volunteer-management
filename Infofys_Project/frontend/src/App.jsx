@@ -9,6 +9,8 @@ import VolunteerDashboard from "./pages/volunteer/Dashboard";
 import OrganizerDashboard from "./pages/organizer/Dashboard";
 import Participants from "./pages/organizer/Participants";
 import Profile from "./pages/profile/Profile";
+import EventDetails from "./pages/volunteer/EventDetails";
+
 
 
 
@@ -42,6 +44,9 @@ function App() {
                    path="/organizer/events/:eventId/participants"
                    element={<Participants />}
                  />
+
+                 <Route path="/volunteer/events/:eventId" element={<EventDetails />} />
+
 
 
 

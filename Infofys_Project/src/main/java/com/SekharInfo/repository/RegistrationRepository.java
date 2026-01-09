@@ -21,4 +21,10 @@ public interface RegistrationRepository
 
     // Get only REGISTERED volunteers for an event
     List<Registration> findByEventIdAndStatus(Long eventId, String status);
+    List<Registration> findByVolunteerIdAndStatus(
+            String volunteerId,
+            String status
+    );
+    void deleteByEventId(Long eventId);
+
 }

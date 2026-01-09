@@ -21,10 +21,15 @@ public class AuthTokenInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 
+
+        // ✅ allow preflight
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
         String path = request.getRequestURI();
 
         // Allow public endpoints
-        if (path.startsWith("/user/register") || path.startsWith("/user/login") || (path.startsWith("/user/profile") && "GET".equalsIgnoreCase(request.getMethod()))) {
+        if (path.startsWith("/user/register") || path.startsWith("/user/login") || path.startsWith("/user/resetPassword") || (path.startsWith("/user/profile") && "GET".equalsIgnoreCase(request.getMethod()))) {
             return true;
         }
 

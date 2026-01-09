@@ -2,6 +2,9 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { User,LayoutDashboard,Home
   } from "lucide-react";
+
+  import NotificationBell from "./NotificationBell";
+
 const Navbar = () => {
   const { user, logout } = useAuth();
 
@@ -35,7 +38,15 @@ const Navbar = () => {
             {user.role === "VOLUNTEER" && (
               <Link to="/volunteer/dashboard" className="flex flex-col items-center"> <LayoutDashboard className="h-5 w-5"/>Dashboard</Link>
             )}
+
+            {/* {user.role === "VOLUNTEER" && (
+                          <NotificationBell />
+                        )}*/}
+
+ <NotificationBell />
             <Link to="/profile" className="flex flex-col items-center gap-2"><User className="h-5 w-5"/>Profile</Link>
+
+
 
             <button
               onClick={logout}

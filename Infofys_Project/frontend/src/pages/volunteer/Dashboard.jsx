@@ -5,6 +5,7 @@ import VolunteerTabs from "../../components/vol/VolunteerTabs";
 import VolunteerEventCard from "../../components/vol/VolunteerEventCard";
 import EmptyState from "../../components/vol/EmptyState";
 
+import Footer from "../../components/common/Footer";
 import {
   getUpcomingEvents,
   getOngoingEvents,
@@ -108,6 +109,7 @@ const VolunteerDashboard = () => {
           </div>
         )}
       </div>
+      <Footer/>
     </div>
   );
 };
