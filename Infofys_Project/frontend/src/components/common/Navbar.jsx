@@ -1,29 +1,62 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { User,LayoutDashboard,Home
-  } from "lucide-react";
-
-  import NotificationBell from "./NotificationBell";
+import {
+  User,
+  LayoutDashboard,
+  Home,
+  LogOut
+} from "lucide-react";
+import NotificationBell from "./NotificationBell";
 
 const Navbar = () => {
   const { user, logout } = useAuth();
 
   return (
-    <nav className="w-full flex justify-between items-center px-8 py-4 bg-white shadow">
-      <h1 className="text-xl font-bold text-blue-600">
-        VolunteerHub
-      </h1>
+    <nav
+      className="
+        sticky top-0 z-50
+        w-full h-16
+        flex items-center justify-between
+        px-8 py-10
+        bg-white/70 backdrop-blur-xl
+        border-b border-white/40
+        shadow-[0_10px_30px_rgba(0,0,0,0.08)]
+      "
+    >
+      {/* LOGO */}
+      <Link to="/" className="flex items-center gap-2">
+        <span className="text-2xl font-extrabold bg-gradient-to-r from-indigo-600 to-emerald-600 bg-clip-text text-transparent">
+          VolunteerHub
+        </span>
+      </Link>
 
-      <div className="flex gap-6 items-center">
-        <Link to="/" className="hover:text-blue-600 flex flex-col items-center"><Home className="h-5 w-5"/>Home</Link>
-
+      {/* RIGHT ACTIONS */}
+      <div className="flex items-center gap-6 text-sm font-medium">
+        <Link
+          to="/"
+          className="flex items-center gap-1 text-gray-600 hover:text-indigo-600 transition"
+        >
+          <Home className="w-4 h-4" />
+          Home
+        </Link>
 
         {!user && (
           <>
-            <Link to="/auth" className="hover:text-blue-600 flex flex-col items-center"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M480-120v-80h280v-560H480v-80h280q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H480Zm-80-160-55-58 102-102H120v-80h327L345-622l55-58 200 200-200 200Z"/></svg>Login</Link>
             <Link
               to="/auth"
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg"
+              className="text-gray-600 hover:text-indigo-600 transition"
+            >
+              Login
+            </Link>
+
+            <Link
+              to="/auth"
+              className="
+                px-4 py-2 rounded-xl text-white font-semibold
+                bg-gradient-to-r from-indigo-600 to-emerald-600
+                hover:from-indigo-700 hover:to-emerald-700
+                shadow-md hover:shadow-lg transition
+              "
             >
               Get Started
             </Link>
@@ -32,29 +65,36 @@ const Navbar = () => {
 
         {user && (
           <>
-            {user.role === "ORGANIZER" && (
-              <Link to="/organizer/dashboard"><LayoutDashboard className="h-5 w-5"/>Dashboard</Link>
-            )}
-            {user.role === "VOLUNTEER" && (
-              <Link to="/volunteer/dashboard" className="flex flex-col items-center"> <LayoutDashboard className="h-5 w-5"/>Dashboard</Link>
-            )}
+            <Link
+              to={
+                user.role === "ORGANIZER"
+                  ? "/organizer/dashboard"
+                  : "/volunteer/dashboard"
+              }
+              className="flex items-center gap-1 text-gray-600 hover:text-indigo-600"
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              Dashboard
+            </Link>
 
-            {/* {user.role === "VOLUNTEER" && (
-                          <NotificationBell />
-                        )}*/}
+            <NotificationBell />
 
- <NotificationBell />
-            <Link to="/profile" className="flex flex-col items-center gap-2"><User className="h-5 w-5"/>Profile</Link>
-
-
+            <Link
+              to="/profile"
+              className="flex items-center gap-1 text-gray-600 hover:text-indigo-600"
+            >
+              <User className="w-4 h-4" />
+              Profile
+            </Link>
 
             <button
               onClick={logout}
-              className="flex flex-col items-center"
+              className="
+                flex items-center gap-1 text-red-600
+                hover:text-red-700 transition
+              "
             >
-           <span className="material-symbols-outlined">
-          logout
-           </span>
+              <LogOut className="w-4 h-4" />
               Logout
             </button>
           </>

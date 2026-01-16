@@ -37,7 +37,13 @@ const FeaturesSection = () => {
           {features.map((f, i) => (
             <div
               key={i}
-              className="border rounded-xl p-8 hover:shadow-lg transition text-left"
+              className="border rounded-xl p-8 hover:shadow-lg transition text-left bg-white/70
+                                                                                                            backdrop-blur-xl
+                                                                                                            border border-white/40
+                                                                                                            shadow-[0_10px_30px_rgba(0,0,0,0.08)]
+                                                                                                            hover:shadow-[0_25px_60px_rgba(0,0,0,0.15)]
+                                                                                                            transition-all duration-300
+                                                                                                            hover:-translate-y-1"
             >
               <div className="text-3xl mb-4">{f.icon}</div>
               <h3 className="font-semibold text-lg mb-2">{f.title}</h3>

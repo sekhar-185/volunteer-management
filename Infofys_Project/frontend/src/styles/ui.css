@@ -1,0 +1,46 @@
+/* ===============================
+   GLOBAL PREMIUM UI UTILITIES
+   =============================== */
+
+/* Page background */
+.page {
+  background: linear-gradient(
+    135deg,
+    #f8fafc 0%,
+    #ffffff 50%,
+    #f1f5f9 100%
+  );
+  min-height: 100vh;
+}
+
+/* Glass card (main aesthetic) */
+.glass {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 1.25rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+}
+
+/* Soft hover lift */
+.hover-lift {
+  transition: all 0.3s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.16);
+}
+
+/* Section spacing */
+.section {
+  margin-top: 2rem;
+}
+
+/* Animated pulse (status / live feel) */
+@keyframes softPulse {
+  0%, 100% { opacity: 1 }
+  50% { opacity: 0.6 }
+}
+.animate-soft-pulse {
+  animation: softPulse 2s infinite;
+}

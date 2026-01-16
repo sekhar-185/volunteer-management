@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import Navbar from "../../components/common/Navbar";
-import ProfileCard from "../../components/profileComp/ProfileCard";
-import ProfileForm from "../../components/profileComp/ProfileForm";
+import ProfileHeader from "../../components/profileComp/ProfileHeader";
+import ProfileInfoCard from "../../components/profileComp/ProfileInfoCard";
+import ProfileEditCard from "../../components/profileComp/ProfileEditCard";
 import { getMyProfile } from "../../api/eventApi";
+import { toast } from "react-toastify";
 
 const Profile = () => {
   const [profile, setProfile] = useState(null);
@@ -12,8 +14,8 @@ const Profile = () => {
     try {
       const data = await getMyProfile();
       setProfile(data);
-    } catch (err) {
-      console.error("Failed to load profile");
+    } catch {
+      toast.error("Failed to load profile");
     } finally {
       setLoading(false);
     }
@@ -25,11 +27,8 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex justify-center items-center">
-        <div
-          className="animate-spin inline-block size-8 border-4 border-orange-600
-                     border-t-transparent rounded-full"
-        />
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin size-6 border-3 border-current border-t-transparent text-indigo-600 rounded-full" />
       </div>
     );
   }
@@ -38,12 +37,12 @@ const Profile = () => {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
 
-      <div className="max-w-4xl mx-auto px-6 py-10">
-        <h1 className="text-3xl font-bold mb-6">My Profile</h1>
+      <div className="max-w-4xl mx-auto px-6 py-10 space-y-8">
+        <ProfileHeader profile={profile} />
 
         <div className="grid md:grid-cols-2 gap-6">
-          <ProfileCard profile={profile} />
-          <ProfileForm profile={profile} onUpdated={loadProfile} />
+          <ProfileInfoCard profile={profile} />
+          <ProfileEditCard profile={profile} onUpdated={loadProfile} />
         </div>
       </div>
     </div>

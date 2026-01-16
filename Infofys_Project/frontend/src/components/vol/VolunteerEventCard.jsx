@@ -3,6 +3,8 @@ import { registerEvent, unregisterEvent } from "../../api/eventApi";
 import EventFeedback from "./EventFeedback";
 
 import { useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { useState } from "react";
 
 
 import {
@@ -15,6 +17,8 @@ import {
 const VolunteerEventCard = ({ event, isRegistered, refresh }) => {
 
 const navigate = useNavigate();
+const [loading, setLoading] = useState(false);
+
 
   const now = new Date();
   const start = new Date(event.startDate);
@@ -24,23 +28,31 @@ const navigate = useNavigate();
   const isOngoing = start <= now && end >= now;
   const isCompleted = end < now;
 
-  const handleRegister = async () => {
+  const handleRegister = async (e) => {
+    e.stopPropagation();
     try {
+      setLoading(true);
       await registerEvent(event.eventId);
       toast.success("Registered successfully");
       refresh();
     } catch (err) {
       toast.error(err.response?.data || "Registration failed");
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleUnregister = async () => {
+  const handleUnregister = async (e) => {
+    e.stopPropagation();
     try {
+      setLoading(true);
       await unregisterEvent(event.eventId);
       toast.success("Unregistered successfully");
       refresh();
     } catch (err) {
       toast.error(err.response?.data || "Unregister failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -155,27 +167,47 @@ const navigate = useNavigate();
        ) : isRegistered ? (
          <button
            onClick={handleUnregister}
+           disabled={loading}
            className="
              w-full py-2 rounded-lg
              border border-red-400
              text-red-600 hover:bg-red-50
+             disabled:opacity-70
            "
          >
-           Unregister
+           {loading ? (
+             <span className="flex items-center justify-center gap-2">
+               <Loader2 className="w-4 h-4 animate-spin" />
+               Unregistering...
+             </span>
+           ) : (
+             "Unregister"
+           )}
          </button>
+
        ) : (
-         <button
-           onClick={handleRegister}
-           className="
-             w-full py-2 rounded-lg
-             bg-gradient-to-r from-green-600 to-emerald-600
-             text-white font-semibold
-             hover:from-green-700 hover:to-emerald-700
-             transition
-           "
-         >
-           Register
-         </button>
+        <button
+          onClick={handleRegister}
+          disabled={loading}
+          className="
+            w-full py-2 rounded-lg
+            bg-gradient-to-r from-green-600 to-emerald-600
+            text-white font-semibold
+            hover:from-green-700 hover:to-emerald-700
+            transition
+            disabled:opacity-70
+          "
+        >
+          {loading ? (
+            <span className="flex items-center justify-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Registering...
+            </span>
+          ) : (
+            "Register"
+          )}
+        </button>
+
        )}
      </div>
 

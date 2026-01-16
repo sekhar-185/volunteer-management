@@ -10,6 +10,10 @@ import { BarChart3 } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { PieChart, TrendingUp, Activity } from "lucide-react";
 
+import { Loader2 } from "lucide-react";
+
+
+
 
 const EventCapacityChart = lazy(() =>
   import("../../components/vol/EventCapacityChart")
@@ -51,6 +55,9 @@ const EventDetails = () => {
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const [actionLoading, setActionLoading] = useState(false);
+
+
   const [rating, setRating] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -69,6 +76,8 @@ const EventDetails = () => {
 const [showCapacity, setShowCapacity] = useState(false);
 const [showMetrics, setShowMetrics] = useState(false);
 const [showTrend, setShowTrend] = useState(false);
+
+
 
 
 
@@ -499,26 +508,39 @@ useEffect(() => {
              Event is Ongoing
            </button>
          ) : isRegistered ? (
-           <button
-             onClick={async () => {
-               try {
-                 await unregisterEvent(event.eventId);
-                 toast.success("Unregistered successfully");
-                 setIsRegistered(false);
-               } catch {
-                 toast.error("Unregister failed");
-               }
-             }}
-             className="
-               w-full py-3 rounded-xl
-               border border-red-400
-               text-red-600 font-semibold
-               hover:bg-red-50
-               transition
-             "
-           >
-             Unregister from Event
-           </button>
+          <button
+            disabled={actionLoading}
+            onClick={async () => {
+              try {
+                setActionLoading(true);
+                await unregisterEvent(event.eventId);
+                toast.success("Unregistered successfully");
+                setIsRegistered(false);
+              } catch {
+                toast.error("Unregister failed");
+              } finally {
+                setActionLoading(false);
+              }
+            }}
+            className="
+              w-full py-3 rounded-xl
+              border border-red-400
+              text-red-600 font-semibold
+              hover:bg-red-50
+              transition
+              disabled:opacity-70
+            "
+          >
+            {actionLoading ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="w-5 h-5 animate-spin" />
+                Unregistering…
+              </span>
+            ) : (
+              "Unregister from Event"
+            )}
+          </button>
+
          ) : !event.registrationAllowed ? (
            <button
              disabled
@@ -527,26 +549,39 @@ useEffect(() => {
              Registration Closed
            </button>
          ) : (
-           <button
-             onClick={async () => {
-               try {
-                 await registerEvent(event.eventId);
-                 toast.success("Registered successfully");
-                 setIsRegistered(true);
-               } catch {
-                 toast.error("Registration failed");
-               }
-             }}
-             className="
-               w-full py-3 rounded-xl
-               bg-gradient-to-r from-green-600 to-emerald-600
-               text-white font-semibold
-               hover:from-green-700 hover:to-emerald-700
-               transition
-             "
-           >
-             Register for this Event
-           </button>
+          <button
+            disabled={actionLoading}
+            onClick={async () => {
+              try {
+                setActionLoading(true);
+                await registerEvent(event.eventId);
+                toast.success("Registered successfully");
+                setIsRegistered(true);
+              } catch {
+                toast.error("Registration failed");
+              } finally {
+                setActionLoading(false);
+              }
+            }}
+            className="
+              w-full py-3 rounded-xl
+              bg-gradient-to-r from-green-600 to-emerald-600
+              text-white font-semibold
+              hover:from-green-700 hover:to-emerald-700
+              transition
+              disabled:opacity-70
+            "
+          >
+            {actionLoading ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="w-5 h-5 animate-spin" />
+                Registering…
+              </span>
+            ) : (
+              "Register for this Event"
+            )}
+          </button>
+
          )}
 
         </div>
