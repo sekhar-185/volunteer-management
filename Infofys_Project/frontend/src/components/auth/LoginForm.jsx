@@ -3,17 +3,19 @@ import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import {Loader2} from 'lucide-react';
 
 const LoginForm = ({onForgot}) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { login } = useAuth();
   const navigate = useNavigate();
-
+const [loading, setLoading] = useState(false);
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
+    setLoading(true);
       const res = await api.post("/user/login", {
         emailId: email,
         password,
@@ -34,6 +36,9 @@ const LoginForm = ({onForgot}) => {
      }
     } catch (err) {
       toast.error(err.response?.data || "Invalid credentials");
+    }
+    finally{
+    setLoading(false);
     }
   };
 
@@ -63,7 +68,15 @@ const LoginForm = ({onForgot}) => {
       />
 
       <button className="w-full bg-blue-600 text-white py-2 rounded-lg font-bold">
-        Sign In
+       {loading ? (
+                   <span className="flex items-center justify-center gap-2">
+                     <Loader2 className="w-4 h-4 animate-spin" />
+                     Signing...
+                   </span>
+                 ) : (
+                   "Sign In"
+                 )}
+
       </button>
     </form>
   );
