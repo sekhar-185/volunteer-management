@@ -30,7 +30,7 @@ const VolunteerLayout = ({ sidebar, children }) => {
           className={`
             transition-all duration-300
             ${collapsed ? "ml-20" : "ml-64"}
-            w-full px-8 py-6 bg-gradient-to-br from-gray-50 via-slate-50 to-indigo-50 bg-[url('/images/img.png')] bg-center bg-cover
+            w-full px-8 py-6 bg-gradient-to-br from-gray-50 via-slate-50 to-indigo-50 bg-[url('/images/img_2.png')]  bg-center bg-cover
           `}
         >
           {children}
